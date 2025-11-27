@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico de Fallas - Móviles</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --warning: #ffcc00;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: var(--light);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        h1 {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            position: relative;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            backdrop-filter: blur(5px);
+        }
+        
+        .app-body {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .tabs {
+            display: flex;
+            background: var(--light);
+            border-bottom: 2px solid var(--primary);
+            padding: 0 10px;
+            flex-shrink: 0;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 14px 10px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            color: var(--gray);
+            position: relative;
+            overflow: hidden;
+            font-size: 0.9rem;
+        }
+        
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .menu-container {
+            width: 100%;
+            background: var(--card-bg);
+            padding: 15px;
+            overflow-y: auto;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            flex-shrink: 0;
+            max-height: 40vh;
+        }
+        
+        .menu-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .search-box {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--light);
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .menu-list {
+            list-style-type: none;
+        }
+        
+        .menu-item {
+            padding: 14px;
+            margin-bottom: 8px;
+            background: var(--card-bg);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .menu-item.active {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .menu-item .issue-text {
+            flex: 1;
+            margin-right: 10px;
+            font-size: 0.95rem;
+        }
+        
+        .difficulty {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .menu-item.active .difficulty {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        
+        .difficulty.easy {
+            background: #e8f5e9;
+            color: var(--success);
+        }
+        
+        .difficulty.medium {
+            background: #fff3e0;
+            color: var(--warning);
+        }
+        
+        .difficulty.hard {
+            background: #ffebee;
+            color: var(--danger);
+        }
+        
+        .details-container {
+            width: 100%;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .issue-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+            flex-direction: column;
+            text-align: center;
+            background: var(--card-bg);
+            padding: 20px 15px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .issue-icon {
+            font-size: 2.5rem;
+            margin-right: 0;
+            margin-bottom: 10px;
+            color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .issue-info h2 {
+            font-size: 1.4rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        .issue-info p {
+            font-size: 0.95rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+        
+        .issue-meta {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--light);
+            padding: 6px 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .issue-content {
+            display: flex;
+            flex: 1;
+            gap: 15px;
+            flex-direction: column;
+            margin-top: 15px;
+        }
+        
+        .causes, .solutions {
+            flex: 1;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+        
+        .causes-list, .solutions-list {
+            list-style-type: none;
+        }
+        
+        .causes-list li, .solutions-list li {
+            padding: 10px 0;
+            border-bottom: 1px dashed #e9ecef;
+            display: flex;
+            align-items: flex-start;
+            font-size: 0.9rem;
+        }
+        
+        .causes-list li:last-child, .solutions-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .causes-list li:before {
+            content: "⚠️";
+            margin-right: 10px;
+            font-size: 1rem;
+        }
+        
+        .solutions-list li:before {
+            content: "🔧";
+            margin-right: 10px;
+            font-size: 1rem;
+        }
+        
+        .additional-info {
+            margin-top: 20px;
+            background: linear-gradient(to right, #e3f2fd, #f0f8ff);
+            padding: 15px;
+            border-radius: var(--radius);
+            border-left: 4px solid var(--accent);
+            box-shadow: var(--shadow);
+        }
+        
+        .additional-info h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .prevention-tips {
+            margin-top: 20px;
+            background: linear-gradient(to right, #e8f5e9, #f1f8e9);
+            padding: 15px;
+            border-radius: var(--radius);
+            border-left: 4px solid var(--success);
+            box-shadow: var(--shadow);
+        }
+        
+        .prevention-tips h3 {
+            color: var(--success);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .tips-list {
+            list-style-type: none;
+        }
+        
+        .tips-list li {
+            padding: 6px 0;
+            display: flex;
+            align-items: flex-start;
+            font-size: 0.9rem;
+        }
+        
+        .tips-list li:before {
+            content: "💡";
+            margin-right: 10px;
+        }
+        
+        .image-container {
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .issue-image {
+            width: 100%;
+            max-width: 200px;
+            margin: 0 auto;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: block;
+            font-size: 3.5rem;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .image-caption {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .back-btn, .help-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            flex: 1;
+        }
+        
+        .back-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+        
+        .help-btn {
+            background: linear-gradient(to right, var(--warning), #ff9500);
+        }
+        
+        .integrants-container {
+            padding: 20px;
+            text-align: center;
+            width: 100%;
+            overflow-y: auto;
+        }
+        
+        .integrants-title {
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--accent);
+            display: inline-block;
+        }
+        
+        .integrants-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        .integrant-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+            border-left: 4px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .integrant-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+        }
+        
+        .integrant-name {
+            font-size: 1.3rem;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+        
+        .integrant-group {
+            font-size: 1.1rem;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease forwards;
+        }
+        
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+        
+        /* Media queries para tablets */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 95%;
+                margin: 10px auto;
+                height: calc(100vh - 20px);
+                border-radius: var(--radius);
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .app-body {
+                flex-direction: row;
+            }
+            
+            .menu-container {
+                width: 35%;
+                max-width: 350px;
+                border-bottom: none;
+                border-right: 1px solid rgba(0, 0, 0, 0.05);
+                max-height: none;
+            }
+            
+            .tab-content.active {
+                flex-direction: row;
+            }
+            
+            .details-container {
+                width: 65%;
+            }
+            
+            .issue-header {
+                flex-direction: row;
+                text-align: left;
+            }
+            
+            .issue-icon {
+                font-size: 3rem;
+                margin-right: 20px;
+                margin-bottom: 0;
+            }
+            
+            .issue-content {
+                flex-direction: row;
+            }
+            
+            .actions {
+                flex-direction: row;
+            }
+        }
+        
+        /* Media queries para desktop */
+        @media (min-width: 992px) {
+            .container {
+                max-width: 1400px;
+            }
+            
+            .menu-container {
+                max-width: 400px;
+            }
+            
+            .issue-icon {
+                font-size: 3.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-mobile-alt"></i> Diagnóstico de Fallas en Móviles</h1>
+            <p class="subtitle">Selecciona una falla para ver causas, soluciones y más información</p>
+            <div class="stats">
+                <div class="stat-item"><i class="fas fa-tools"></i> 10 Fallas Comunes</div>
+                <div class="stat-item"><i class="fas fa-clock"></i> Diagnóstico Rápido</div>
+            </div>
+        </header>
+        
+        <div class="app-body">
+            <div class="tabs">
+                <div class="tab active" data-tab="issues">
+                    <i class="fas fa-bug"></i> Fallas Técnicas
+                </div>
+                <div class="tab" data-tab="integrants">
+                    <i class="fas fa-users"></i> Integrantes
+                </div>
+            </div>
+            
+            <!-- Pestaña de Fallas Técnicas -->
+            <div class="tab-content active" id="issues-tab">
+                <div class="menu-container">
+                    <h2 class="menu-title"><i class="fas fa-list"></i> Fallas Comunes</h2>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Buscar falla...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <ul class="menu-list">
+                        <li class="menu-item active" data-issue="1">
+                            <span class="issue-text">Pantalla negra o sin imagen</span>
+                            <span class="difficulty medium">Medio</span>
+                        </li>
+                        <li class="menu-item" data-issue="2">
+                            <span class="issue-text">Batería no carga</span>
+                            <span class="difficulty easy">Fácil</span>
+                        </li>
+                        <li class="menu-item" data-issue="3">
+                            <span class="issue-text">Sobrecalentamiento</span>
+                            <span class="difficulty medium">Medio</span>
+                        </li>
+                        <li class="menu-item" data-issue="4">
+                            <span class="issue-text">No enciende</span>
+                            <span class="difficulty hard">Difícil</span>
+                        </li>
+                        <li class="menu-item" data-issue="5">
+                            <span class="issue-text">Puerto de carga dañado</span>
+                            <span class="difficulty medium">Medio</span>
+                        </li>
+                        <li class="menu-item" data-issue="6">
+                            <span class="issue-text">Problemas de sonido</span>
+                            <span class="difficulty easy">Fácil</span>
+                        </li>
+                        <li class="menu-item" data-issue="7">
+                            <span class="issue-text">Fallas en el micrófono</span>
+                            <span class="difficulty medium">Medio</span>
+                        </li>
+                        <li class="menu-item" data-issue="8">
+                            <span class="issue-text">No reconoce SIM</span>
+                            <span class="difficulty easy">Fácil</span>
+                        </li>
+                        <li class="menu-item" data-issue="9">
+                            <span class="issue-text">Wi-Fi no conecta</span>
+                            <span class="difficulty easy">Fácil</span>
+                        </li>
+                        <li class="menu-item" data-issue="10">
+                            <span class="issue-text">Botones físicos no responden</span>
+                            <span class="difficulty hard">Difícil</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="details-container">
+                    <div class="issue-header fade-in">
+                        <div class="issue-icon">📱</div>
+                        <div class="issue-info">
+                            <h2>Pantalla negra o sin imagen</h2>
+                            <p>El dispositivo parece encender (se escuchan sonidos o vibra) pero la pantalla permanece completamente oscura sin mostrar imagen alguna. Esta falla puede ser causada por problemas de software o hardware.</p>
+                            <div class="issue-meta">
+                                <div class="meta-item"><i class="fas fa-clock"></i> <strong>Tiempo:</strong> 30-60 min</div>
+                                <div class="meta-item"><i class="fas fa-dollar-sign"></i> <strong>Costo:</strong> $400 - $3,000 MXN</div>
+                                <div class="meta-item"><i class="fas fa-exclamation-triangle"></i> <strong>Riesgo:</strong> Medio</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="image-container">
+                        <div class="issue-image">📱💥</div>
+                        <div class="image-caption">Pantalla negra - Uno de los problemas más comunes</div>
+                    </div>
+                    
+                    <div class="issue-content">
+                        <div class="causes fade-in">
+                            <h3 class="section-title"><i class="fas fa-exclamation-circle"></i> Posibles Causas</h3>
+                            <ul class="causes-list">
+                                <li>Problemas con el software o sistema operativo bloqueado</li>
+                                <li>Batería completamente descargada o dañada</li>
+                                <li>Daño físico en la pantalla (golpes, caídas o presión)</li>
+                                <li>Problema con el flex de conexión de la pantalla</li>
+                                <li>Falla en la tarjeta madre o componentes internos</li>
+                                <li>Problemas con el inversor de pantalla en dispositivos LCD</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="solutions fade-in">
+                            <h3 class="section-title"><i class="fas fa-tools"></i> Posibles Soluciones</h3>
+                            <ul class="solutions-list">
+                                <li>Conectar el cargador por al menos 30 minutos y intentar encender</li>
+                                <li>Forzar reinicio del dispositivo (combinación de botones)</li>
+                                <li>Verificar conexiones internas de la pantalla</li>
+                                <li>Probar con otra pantalla para diagnóstico</li>
+                                <li>Actualizar o restaurar el software del dispositivo</li>
+                                <li>Llevar a servicio técnico especializado para diagnóstico completo</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="additional-info fade-in">
+                        <h3><i class="fas fa-info-circle"></i> Información Adicional</h3>
+                        <p><strong>Frecuencia:</strong> Esta es una de las fallas más comunes en dispositivos móviles, representando aproximadamente el 25% de todas las reparaciones.</p>
+                        <p><strong>Diagnóstico rápido:</strong> Si el dispositivo vibra o emite sonidos al encender, el problema probablemente esté en la pantalla. Si no hay respuesta alguna, podría ser la batería o la placa base.</p>
+                    </div>
+                    
+                    <div class="prevention-tips fade-in">
+                        <h3><i class="fas fa-shield-alt"></i> Consejos de Prevención</h3>
+                        <ul class="tips-list">
+                            <li>Usa una funda protectora resistente a impactos</li>
+                            <li>Evita exponer el dispositivo a temperaturas extremas</li>
+                            <li>No cargues el dispositivo en superficies blandas que puedan bloquear la ventilación</li>
+                            <li>Realiza actualizaciones de software regularmente</li>
+                            <li>Mantén al menos 20% de carga de batería para evitar descargas completas</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="actions">
+                        <a href="#" class="back-btn"><i class="fas fa-arrow-left"></i> Volver al Inicio</a>
+                        <a href="#" class="help-btn"><i class="fas fa-hands-helping"></i> Ayuda Profesional</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pestaña de Integrantes -->
+            <div class="tab-content" id="integrants-tab">
+                <div class="integrants-container">
+                    <h2 class="integrants-title">Nuestro Equipo</h2>
+                    <div class="integrants-list">
+                        <div class="integrant-card fade-in">
+                            <h3 class="integrant-name">Ángel Betanzo Ginez</h3>
+                            <p class="integrant-group">Grupo 2A</p>
+                        </div>
+                        <div class="integrant-card fade-in">
+                            <h3 class="integrant-name">Axel Moisés De Jesús Toledo</h3>
+                            <p class="integrant-group">Grupo 2A</p>
+                        </div>
+                        <div class="integrant-card fade-in">
+                            <h3 class="integrant-name">Abigail Leyva Ramirez</h3>
+                            <p class="integrant-group">Grupo 2A</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // El JavaScript permanece exactamente igual que en el código original
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuItems = document.querySelectorAll('.menu-item');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const issueHeader = document.querySelector('.issue-header');
+            const issueContent = document.querySelector('.issue-content');
+            const backBtn = document.querySelector('.back-btn');
+            const searchInput = document.getElementById('searchInput');
+            
+            // Datos COMPLETOS de todas las fallas con imágenes
+            const issues = {
+                1: {
+                    title: "Pantalla negra o sin imagen",
+                    description: "El dispositivo parece encender (se escuchan sonidos o vibra) pero la pantalla permanece completamente oscura sin mostrar imagen alguna. Esta falla puede ser causada por problemas de software o hardware.",
+                    icon: "📱",
+                    image: "📱💥",
+                    imageCaption: "Pantalla negra - Uno de los problemas más comunes",
+                    time: "30-60 min",
+                    cost: "$400 - $3,000 MXN",
+                    risk: "Medio",
+                    frequency: "Alta",
+                    causes: [
+                        "Problemas con el software o sistema operativo bloqueado",
+                        "Batería completamente descargada o dañada",
+                        "Daño físico en la pantalla (golpes, caídas o presión)",
+                        "Problema con el flex de conexión de la pantalla",
+                        "Falla en la tarjeta madre o componentes internos",
+                        "Problemas con el inversor de pantalla en dispositivos LCD"
+                    ],
+                    solutions: [
+                        "Conectar el cargador por al menos 30 minutos y intentar encender",
+                        "Forzar reinicio del dispositivo (combinación de botones)",
+                        "Verificar conexiones internas de la pantalla",
+                        "Probar con otra pantalla para diagnóstico",
+                        "Actualizar o restaurar el software del dispositivo",
+                        "Llevar a servicio técnico especializado para diagnóstico completo"
+                    ],
+                    additional: "Esta es una de las fallas más comunes en dispositivos móviles, representando aproximadamente el 25% de todas las reparaciones. Si el dispositivo vibra o emite sonidos al encender, el problema probablemente esté en la pantalla. Si no hay respuesta alguna, podría ser la batería o la placa base.",
+                    prevention: [
+                        "Usa una funda protectora resistente a impactos",
+                        "Evita exponer el dispositivo a temperaturas extremas",
+                        "No cargues el dispositivo en superficies blandas que puedan bloquear la ventilación",
+                        "Realiza actualizaciones de software regularmente",
+                        "Mantén al menos 20% de carga de batería para evitar descargas completas"
+                    ]
+                },
+                2: {
+                    title: "Batería no carga",
+                    description: "El dispositivo no responde al conectar el cargador o la batería no aumenta su porcentaje de carga. Puede ser un problema simple del cargador o algo más complejo en el circuito de carga.",
+                    icon: "🔋",
+                    image: "🔋❌",
+                    imageCaption: "Problemas de carga - Verificar cable y puerto",
+                    time: "15-45 min",
+                    cost: "$200 - $1,600 MXN",
+                    risk: "Bajo",
+                    frequency: "Muy Alta",
+                    causes: [
+                        "Cargador o cable en mal estado o no original",
+                        "Puerto de carga sucio, obstruido o dañado",
+                        "Batería desgastada, hinchada o dañada",
+                        "Problema con el circuito de carga en la placa base",
+                        "Software con errores de calibración de batería",
+                        "Problemas con el chip de carga del dispositivo"
+                    ],
+                    solutions: [
+                        "Probar con otro cargador y cable funcionando correctamente",
+                        "Limpiar el puerto de carga con cuidado usando aire comprimido o un palillo",
+                        "Calibrar la batería (ciclo completo de carga y descarga)",
+                        "Reemplazar la batería si está desgastada o hinchada",
+                        "Revisar circuito de carga en servicio técnico especializado",
+                        "Actualizar el software del dispositivo"
+                    ],
+                    additional: "Las baterías tienen un ciclo de vida limitado (300-500 ciclos completos). Después de 2 años de uso, es normal que pierdan capacidad. Una batería hinchada debe reemplazarse inmediatamente por seguridad.",
+                    prevention: [
+                        "Usa cargadores originales o certificados",
+                        "Evita cargar el dispositivo durante toda la noche",
+                        "No dejes que la batería se descargue completamente con frecuencia",
+                        "Mantén el dispositivo alejado de fuentes de calor durante la carga",
+                        "Realiza cargas parciales en lugar de ciclos completos"
+                    ]
+                },
+                3: {
+                    title: "Sobrecalentamiento",
+                    description: "El dispositivo se calienta excesivamente durante el uso normal o incluso en reposo. El calor excesivo puede dañar componentes internos y reducir la vida útil del dispositivo.",
+                    icon: "🔥",
+                    image: "📱🔥",
+                    imageCaption: "Sobrecalentamiento - Evitar uso intensivo prolongado",
+                    time: "15-30 min",
+                    cost: "$0 - $1,000 MXN",
+                    risk: "Medio",
+                    frequency: "Alta",
+                    causes: [
+                        "Uso intensivo de aplicaciones, juegos o realidad aumentada",
+                        "Problemas con la batería (sobrecarga o cortocircuito)",
+                        "Aplicaciones maliciosas, con errores o en segundo plano",
+                        "Falta de ventilación o funda inadecuada que retiene calor",
+                        "Problemas con el procesador o sistema de refrigeración",
+                        "Ambiente con temperatura alta o exposición directa al sol"
+                    ],
+                    solutions: [
+                        "Cerrar aplicaciones en segundo plano no necesarias",
+                        "Quitar la funda para mejorar ventilación durante uso intensivo",
+                        "Evitar usar el dispositivo mientras se carga",
+                        "Reiniciar el dispositivo regularmente",
+                        "Actualizar el sistema operativo y aplicaciones",
+                        "Reducir el brillo de pantalla y desactivar funciones no esenciales",
+                        "Llevar a servicio técnico si el problema persiste"
+                    ],
+                    additional: "Los dispositivos pueden calentarse ligeramente durante uso normal, pero si queman al tacto o muestran advertencias de temperatura, debe investigarse inmediatamente. El sobrecalentamiento prolongado puede dañar permanentemente la batería y otros componentes.",
+                    prevention: [
+                        "Evita usar el dispositivo bajo luz solar directa",
+                        "No lo dejes en lugares cerrados como autos bajo el sol",
+                        "Usa fundas con buena ventilación",
+                        "Cierra aplicaciones que no estés usando",
+                        "Realiza mantenimiento periódico del software"
+                    ]
+                },
+                4: {
+                    title: "No enciende",
+                    description: "El dispositivo no muestra signos de vida al presionar el botón de encendido. No hay vibración, luces ni sonido alguno. Esta es una de las fallas más críticas.",
+                    icon: "❌",
+                    image: "📱❌",
+                    imageCaption: "Dispositivo no enciende - Verificar batería y botón de encendido",
+                    time: "1-2 horas",
+                    cost: "$1,000 - $6,000 MXN",
+                    risk: "Alto",
+                    frequency: "Media",
+                    causes: [
+                        "Batería completamente agotada o dañada irreversiblemente",
+                        "Problemas con el botón de encendido (desconectado o dañado)",
+                        "Daño por líquidos, humedad o cortocircuito",
+                        "Problemas graves con la tarjeta madre",
+                        "Cortocircuito interno por componentes dañados",
+                        "Problemas con el circuito de energía principal"
+                    ],
+                    solutions: [
+                        "Cargar durante al menos una hora con cargador original",
+                        "Forzar encendido (combinación específica de botones según modelo)",
+                        "Verificar el botón de encendido físicamente",
+                        "Revisar por daños por líquidos o corrosión",
+                        "Probar con otra batería conocida como funcionando",
+                        "Llevar a servicio técnico para diagnóstico profesional"
+                    ],
+                    additional: "Esta falla requiere diagnóstico profesional en la mayoría de los casos. Si el dispositivo ha estado expuesto a líquidos, no intentes cargarlo ya que podría causar más daños. Los problemas de placa base suelen ser los más costosos de reparar.",
+                    prevention: [
+                        "Evita la exposición a líquidos y humedad",
+                        "Usa protectores de voltaje en enchufes inestables",
+                        "No uses cargadores no certificados o de dudosa calidad",
+                        "Realiza mantenimientos preventivos periódicos",
+                        "Apaga el dispositivo correctamente en lugar de forzar el apagado"
+                    ]
+                },
+                5: {
+                    title: "Puerto de carga dañado",
+                    description: "El puerto de carga está suelto, no conecta bien, no reconoce el cable o solo carga en posiciones específicas. Esto impide cargar correctamente el dispositivo.",
+                    icon: "🔌",
+                    image: "🔌⚠️",
+                    imageCaption: "Puerto de carga dañado - Limpiar con cuidado",
+                    time: "30-60 min",
+                    cost: "$600 - $2,000 MXN",
+                    risk: "Medio",
+                    frequency: "Alta",
+                    causes: [
+                        "Uso excesivo, conexiones bruscas o tironeo del cable",
+                        "Acumulación de suciedad, pelusa o residuos en el puerto",
+                        "Daño por líquidos, corrosión u oxidación",
+                        "Componentes internos desoldados o dañados",
+                        "Cables de baja calidad que dañan los conectores internos",
+                        "Desgaste natural por uso prolongado"
+                    ],
+                    solutions: [
+                        "Limpiar cuidadosamente el puerto con aire comprimido y palillo de plástico",
+                        "Probar con diferentes cables y cargadores originales",
+                        "Usar carga inalámbrica si el dispositivo es compatible",
+                        "Reparar o reemplazar el puerto de carga",
+                        "Evitar mover el dispositivo mientras está cargando",
+                        "Usar adaptadores magnéticos para reducir desgaste"
+                    ],
+                    additional: "La acumulación de pelusa en el puerto es una causa muy común, especialmente si el dispositivo se guarda en bolsillos. La reparación del puerto requiere habilidades de soldadura y debe realizarse con cuidado para no dañar otros componentes.",
+                    prevention: [
+                        "Conecta y desconecta el cable con cuidado, sin forzar",
+                        "Mantén el puerto limpio y libre de polvo",
+                        "Usa cables de calidad y evita los muy baratos",
+                        "Considera usar carga inalámbrica para reducir el desgaste",
+                        "No uses el dispositivo mientras carga para evitar tensiones en el puerto"
+                    ]
+                },
+                6: {
+                    title: "Problemas de sonido",
+                    description: "El audio no se reproduce, es de baja calidad, intermitente o solo funciona con auriculares. Puede afectar altavoces, auriculares o ambos.",
+                    icon: "🔊",
+                    image: "🔊❌",
+                    imageCaption: "Problemas de audio - Verificar altavoces y configuración",
+                    time: "20-45 min",
+                    cost: "$300 - $1,600 MXN",
+                    risk: "Bajo",
+                    frequency: "Media",
+                    causes: [
+                        "Altavoz obstruido por suciedad, polvo o partículas",
+                        "Problemas de software o controladores de audio",
+                        "Configuración de volumen incorrecta o modo silencio activado",
+                        "Conector de auriculares defectuoso o sucio",
+                        "Problemas con la salida de audio en la placa base",
+                        "Daño por líquidos en componentes de audio"
+                    ],
+                    solutions: [
+                        "Verificar configuración de volumen y desactivar modo silencio",
+                        "Limpiar rejillas del altavoz con cepillo suave o aire comprimido",
+                        "Reiniciar el dispositivo para restaurar configuraciones",
+                        "Probar con auriculares para diagnosticar el origen",
+                        "Actualizar software del dispositivo",
+                        "Restablecer configuraciones de fábrica (backup primero)"
+                    ],
+                    additional: "Los problemas de audio suelen ser fáciles de diagnosticar. Si el sonido funciona con auriculares pero no con el altavoz, el problema está en el altavoz. Si no funciona en ningún caso, podría ser un problema de software o de la placa base.",
+                    prevention: [
+                        "Mantén limpias las rejillas de los altavoces",
+                        "Evita exponer el dispositivo a ambientes muy polvorientos",
+                        "No subas el volumen al máximo por periodos prolongados",
+                        "Usa fundas que protejan pero no obstruyan los altavoces",
+                        "Realiza limpiezas periódicas de los conectores"
+                    ]
+                },
+                7: {
+                    title: "Fallas en el micrófono",
+                    description: "Las llamadas no escuchan tu voz, el sonido es de mala calidad, intermitente o con ruido de fondo. Afecta la comunicación en llamadas, grabaciones y comandos de voz.",
+                    icon: "🎤",
+                    image: "🎤❌",
+                    imageCaption: "Problemas de micrófono - Verificar aperturas y permisos",
+                    time: "25-50 min",
+                    cost: "$400 - $1,400 MXN",
+                    risk: "Medio",
+                    frequency: "Media",
+                    causes: [
+                        "Micrófono obstruido por suciedad, polvo o partículas",
+                        "Daño físico en el micrófono por golpes o caídas",
+                        "Problemas de software o controladores de audio",
+                        "Aplicaciones que interfieren con el audio o permisos incorrectos",
+                        "Problemas con la tarjeta lógica o circuitos de audio",
+                        "Daño por líquidos en los componentes del micrófono"
+                    ],
+                    solutions: [
+                        "Limpiar las entradas del micrófono con aire comprimido",
+                        "Probar en llamada normal, manos libres y grabadora de voz",
+                        "Reiniciar el dispositivo para restaurar configuraciones",
+                        "Verificar permisos de aplicaciones que usan micrófono",
+                        "Actualizar el sistema operativo",
+                        "Restablecer configuraciones de fábrica (backup primero)"
+                    ],
+                    additional: "Los dispositivos modernos suelen tener múltiples micrófonos (para llamadas, cancelación de ruido, grabación de video). Si solo falla en ciertas situaciones, puede ayudar a identificar qué micrófono específico tiene problemas.",
+                    prevention: [
+                        "Mantén limpias las aperturas de los micrófonos",
+                        "Evita gritar directamente al micrófono",
+                        "No soples sobre los micrófonos para 'limpiarlos'",
+                        "Usa fundas que no obstruyan los micrófonos",
+                        "Revisa regularmente los permisos de aplicaciones"
+                    ]
+                },
+                8: {
+                    title: "No reconoce SIM",
+                    description: "El dispositivo muestra 'Sin servicio' o no detecta la tarjeta SIM. Impide realizar llamadas, enviar mensajes o usar datos móviles.",
+                    icon: "📶",
+                    image: "📶❌",
+                    imageCaption: "Problema con tarjeta SIM - Verificar contacto y bandeja",
+                    time: "10-30 min",
+                    cost: "$0 - $800 MXN",
+                    risk: "Bajo",
+                    frequency: "Media",
+                    causes: [
+                        "Tarjeta SIM dañada, desgastada o corrupta",
+                        "Problemas con la bandeja SIM (sucia, dañada o mal insertada)",
+                        "Configuración de red incorrecta o actualizaciones pendientes",
+                        "Problemas con el lector de SIM en el dispositivo",
+                        "Software desactualizado o con errores",
+                        "Problemas con la red del operador o cobertura"
+                    ],
+                    solutions: [
+                        "Reiniciar el dispositivo para refrescar la conexión",
+                        "Limpiar la tarjeta SIM y el lector con un paño suave",
+                        "Probar con otra tarjeta SIM para diagnosticar",
+                        "Verificar configuración de red y seleccionar operador manualmente",
+                        "Actualizar el software del dispositivo",
+                        "Contactar al operador para verificar estado de la SIM"
+                    ],
+                    additional: "En la mayoría de los casos, el problema está en la tarjeta SIM misma o en su inserción. Las bandejas SIM dañadas son comunes en dispositivos que han sido abiertos o reparados previamente. Si múltiples SIMs no funcionan, el problema está en el lector del dispositivo.",
+                    prevention: [
+                        "Maneja las tarjetas SIM con cuidado, evitando tocar los contactos",
+                        "Asegúrate de que la bandeja esté correctamente insertada",
+                        "No cambies la SIM frecuentemente para reducir desgaste",
+                        "Mantén actualizado el software del dispositivo",
+                        "Guarda las SIMs viejas para pruebas de diagnóstico"
+                    ]
+                },
+                9: {
+                    title: "Wi-Fi no conecta",
+                    description: "El dispositivo detecta redes Wi-Fi pero no puede conectarse, o la conexión es inestable y se cae frecuentemente. Afecta el uso de internet y aplicaciones en línea.",
+                    icon: "📡",
+                    image: "📡❌",
+                    imageCaption: "Problemas de conexión Wi-Fi - Verificar router y configuración",
+                    time: "15-40 min",
+                    cost: "$0 - $1,200 MXN",
+                    risk: "Bajo",
+                    frequency: "Alta",
+                    causes: [
+                        "Problemas con el router o modem (reinicio necesario)",
+                        "Configuración de red incorrecta o IP conflictiva",
+                        "Problemas con el módulo Wi-Fi del dispositivo",
+                        "Interferencias de otras redes o dispositivos electrónicos",
+                        "Software desactualizado o controladores obsoletos",
+                        "Problemas de antena interna o conexiones sueltas"
+                    ],
+                    solutions: [
+                        "Reiniciar router y dispositivo para refrescar conexiones",
+                        "Olvidar la red y volver a conectar con contraseña correcta",
+                        "Verificar configuración DHCP y dirección IP",
+                        "Actualizar firmware del router y software del dispositivo",
+                        "Restablecer configuraciones de red del dispositivo",
+                        "Probar conexión en diferentes redes Wi-Fi"
+                    ],
+                    additional: "Si el dispositivo se conecta a otras redes Wi-Fi sin problemas, el issue está en tu router específico. Si no se conecta a ninguna red, el problema está en el dispositivo. Los módulos Wi-Fi dañados son reparables pero requieren habilidades de microsoldadura.",
+                    prevention: [
+                        "Mantén actualizado el firmware de tu router",
+                        "Evita colocar el router cerca de dispositivos que causen interferencias",
+                        "Realiza reinicios periódicos del router",
+                        "Usa canales Wi-Fi menos congestionados",
+                        "Actualiza regularmente el software de tus dispositivos"
+                    ]
+                },
+                10: {
+                    title: "Botones físicos no responden",
+                    description: "Los botones de volumen, encendido u otros no funcionan correctamente. Pueden estar atascados, no responder al presionar o funcionar intermitentemente.",
+                    icon: "🔘",
+                    image: "🔘❌",
+                    imageCaption: "Botones dañados - Verificar contacto físico y limpieza",
+                    time: "40-90 min",
+                    cost: "$500 - $2,400 MXN",
+                    risk: "Alto",
+                    frequency: "Baja",
+                    causes: [
+                        "Desgaste natural por uso excesivo o prolongado",
+                        "Daño por líquidos, humedad o corrosión en los contactos",
+                        "Suciedad acumulada debajo de los botones",
+                        "Problemas con la placa base o conexiones internas",
+                        "Software con errores o conflictos",
+                        "Daño físico por golpes o caídas"
+                    ],
+                    solutions: [
+                        "Limpiar alrededor de los botones con alcohol isopropílico",
+                        "Reiniciar el dispositivo para descartar problemas de software",
+                        "Usar funciones de accesibilidad en pantalla como alternativa",
+                        "Reemplazar botones dañados o componentes relacionados",
+                        "Actualizar el sistema operativo",
+                        "Reparar o reemplazar módulos de botones en servicio técnico"
+                    ],
+                    additional: "Los botones de volumen suelen fallar primero por su uso frecuente. En dispositivos resistentes al agua, los botones tienen membranas especiales que pueden dañarse. La reparación requiere abrir el dispositivo y puede anular garantías o resistencia al agua.",
+                    prevention: [
+                        "Mantén las manos limpias al usar el dispositivo",
+                        "Evita presionar los botones con fuerza excesiva",
+                        "Usa fundas que protejan pero no obstruyan los botones",
+                        "Limpia regularmente alrededor de los botones",
+                        "Considera usar gestos en pantalla para reducir uso de botones físicos"
+                    ]
+                }
+            };
+            
+            // Manejar clic en elementos del menú
+            menuItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const issueId = this.getAttribute('data-issue');
+                    
+                    // Actualizar clase activa
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Actualizar contenido
+                    updateIssueContent(issueId);
+                });
+            });
+            
+            // Manejar cambio de pestañas
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Actualizar clase activa de pestañas
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar contenido de pestaña activa
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Función para actualizar el contenido
+            function updateIssueContent(issueId) {
+                const issue = issues[issueId];
+                
+                if (!issue) return;
+                
+                // Añadir animación de fade
+                const elementsToAnimate = document.querySelectorAll('.fade-in');
+                elementsToAnimate.forEach(el => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(10px)';
+                });
+                
+                setTimeout(() => {
+                    issueHeader.innerHTML = `
+                        <div class="issue-icon">${issue.icon}</div>
+                        <div class="issue-info">
+                            <h2>${issue.title}</h2>
+                            <p>${issue.description}</p>
+                            <div class="issue-meta">
+                                <div class="meta-item"><i class="fas fa-clock"></i> <strong>Tiempo:</strong> ${issue.time}</div>
+                                <div class="meta-item"><i class="fas fa-dollar-sign"></i> <strong>Costo:</strong> ${issue.cost}</div>
+                                <div class="meta-item"><i class="fas fa-exclamation-triangle"></i> <strong>Riesgo:</strong> ${issue.risk}</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Actualizar imagen
+                    const imageContainer = document.querySelector('.image-container');
+                    if (imageContainer) {
+                        imageContainer.innerHTML = `
+                            <div class="issue-image">${issue.image}</div>
+                            <div class="image-caption">${issue.imageCaption}</div>
+                        `;
+                    }
+                    
+                    // Actualizar causas
+                    const causesList = document.querySelector('.causes-list');
+                    causesList.innerHTML = '';
+                    issue.causes.forEach(cause => {
+                        causesList.innerHTML += `<li>${cause}</li>`;
+                    });
+                    
+                    // Actualizar soluciones
+                    const solutionsList = document.querySelector('.solutions-list');
+                    solutionsList.innerHTML = '';
+                    issue.solutions.forEach(solution => {
+                        solutionsList.innerHTML += `<li>${solution}</li>`;
+                    });
+                    
+                    // Actualizar información adicional
+                    const additionalInfo = document.querySelector('.additional-info');
+                    additionalInfo.innerHTML = `
+                        <h3><i class="fas fa-info-circle"></i> Información Adicional</h3>
+                        <p><strong>Frecuencia:</strong> ${issue.frequency}</p>
+                        <p>${issue.additional}</p>
+                    `;
+                    
+                    // Actualizar consejos de prevención
+                    const preventionTips = document.querySelector('.prevention-tips');
+                    preventionTips.innerHTML = `
+                        <h3><i class="fas fa-shield-alt"></i> Consejos de Prevención</h3>
+                        <ul class="tips-list">
+                            ${issue.prevention.map(tip => `<li>${tip}</li>`).join('')}
+                        </ul>
+                    `;
+                    
+                    // Restaurar animación
+                    setTimeout(() => {
+                        elementsToAnimate.forEach(el => {
+                            el.style.opacity = '1';
+                            el.style.transform = 'translateY(0)';
+                            el.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                        });
+                    }, 50);
+                }, 10);
+            }
+            
+            // Manejar clic en botón "Volver al Inicio"
+            backBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                menuItems.forEach(i => i.classList.remove('active'));
+                menuItems[0].classList.add('active');
+                
+                // Restaurar contenido inicial
+                updateIssueContent(1);
+            });
+            
+            // Manejar búsqueda
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                menuItems.forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Manejar clic en botón de ayuda profesional
+            document.querySelector('.help-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert("Para ayuda profesional, contacta a un técnico certificado. Busca en tu área servicios de reparación con buenas reseñas y garantía en sus trabajos.");
+            });
+            
+            // Inicializar con la primera falla
+            updateIssueContent(1);
+        });
+    </script>
+</body>
+</html>
